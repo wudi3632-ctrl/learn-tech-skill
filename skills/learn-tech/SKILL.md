@@ -1,3 +1,27 @@
+---
+description: "Search official docs, design a learning roadmap, and generate a dark-theme HTML slide presentation with code examples for any technology."
+when_to_use: "User wants to learn a technology, create a structured learning path, or generate a tech tutorial presentation."
+argument-hint: "<technology-name>"
+arguments:
+  - name: "tech-name"
+    description: "Technology to learn, e.g. React, PyTorch, Kubernetes, Rust"
+allowed-tools:
+  - "mcp__context7__resolve-library-id"
+  - "mcp__context7__query-docs"
+  - "mcp__firecrawl__firecrawl_search"
+  - "mcp__firecrawl__firecrawl_scrape"
+  - "mcp__firecrawl__firecrawl_search_feedback"
+  - "mcp__web-search-prime__web_search_prime"
+  - "mcp__web-reader__webReader"
+  - "WebSearch"
+  - "Bash"
+  - "Read"
+  - "Write"
+  - "Glob"
+  - "Task"
+  - "TodoWrite"
+---
+
 # Learn Tech Skill — 技术学习路线生成器
 
 根据用户提供的技术名称，搜索官方文档和高质量学习资源，梳理技术知识体系，制定结构化学习路线，并生成带有示例代码的 HTML 幻灯片演示。
@@ -78,15 +102,25 @@
 
 ### 阶段 4：生成 HTML PPT
 
-1. 读取 PPT 模板文件 `.claude/references/ppt_template.html` 和样式文件 `.claude/references/ppt_style.css`。
-2. 将所有章节内容填入模板，生成完整的 HTML 幻灯片文件。
-3. 调用生成脚本：
+1. 将所有章节内容组装为 JSON 数据，格式参见 `references/data_format.md`。
+2. 使用本 skill 目录下的生成脚本和样式资源：
+   - 脚本：`skills/learn-tech/scripts/generate_html_ppt.py`
+   - 样式：`skills/learn-tech/references/ppt_style.css`
+   - 模板：`skills/learn-tech/references/ppt_template.html`
+
+3. 先将 JSON 数据写入临时文件，然后调用生成脚本：
 
 ```bash
-python .claude/scripts/generate_html_ppt.py --tech "$ARGUMENTS" --output "learning_output/$ARGUMENTS_slides.html"
+python skills/learn-tech/scripts/generate_html_ppt.py --tech "$ARGUMENTS" --input learning_output/slides_data.json --output "learning_output/$ARGUMENTS_slides.html"
 ```
 
-如果脚本调用失败，则直接用 Write 工具生成 HTML 文件。
+如果脚本路径不存在（直接安装到 `.claude/skills/` 的场景），使用备选路径：
+
+```bash
+python .claude/skills/learn-tech/scripts/generate_html_ppt.py --tech "$ARGUMENTS" --input learning_output/slides_data.json --output "learning_output/$ARGUMENTS_slides.html"
+```
+
+如果脚本调用失败，则直接用 Write 工具根据 `ppt_style.css` 中的样式生成完整 HTML 文件。
 
 **输出文件路径**：`learning_output/$ARGUMENTS_slides.html`
 
@@ -118,6 +152,6 @@ python .claude/scripts/generate_html_ppt.py --tech "$ARGUMENTS" --output "learni
 ## 注意事项
 
 - 优先使用 Context7 获取最新文档，避免使用过时的 API
-- 搜索时使用当前年份 (2025) 确保获取最新信息
+- 搜索时使用当前年份确保获取最新信息
 - 代码示例必须基于稳定版本，不使用 beta/alpha API
 - 如果技术较新，说明版本号和发布日期
