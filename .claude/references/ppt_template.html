@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+  Tech Learning HTML PPT Template
+  此模板由 generate_html_ppt.py 读取，其中 {{PLACEHOLDER}} 部分会被动态替换。
+  也可以直接手动编辑此模板作为 PPT 起点。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TECH_NAME}} 学习路线</title>
+    <style>
+        /* 参见 ppt_style.css，此处为内联回退 */
+        {{INLINE_CSS}}
+    </style>
+    <link rel="stylesheet" href="ppt_style.css">
+</head>
+<body>
+
+<!-- ==================== 封面 ==================== -->
+<div class="slide slide-cover" data-index="-1">
+    <div class="cover-content">
+        <div class="cover-logo">{{TECH_LOGO}}</div>
+        <h1 class="cover-title">{{TECH_NAME}}</h1>
+        <p class="cover-subtitle">结构化学习路线</p>
+        <p class="cover-version">{{TECH_VERSION}}</p>
+        <p class="cover-date">{{DATE}}</p>
+        <p class="cover-stats">{{SLIDE_COUNT}} 张幻灯片 / {{CHAPTER_COUNT}} 个章节</p>
+        <button class="cover-start" onclick="nextSlide()">开始学习 →</button>
+    </div>
+</div>
+
+<!-- ==================== 目录 ==================== -->
+<div class="slide slide-toc" data-index="-2">
+    <h2 class="slide-title">学习路线目录</h2>
+    {{TOC_HTML}}
+</div>
+
+<!-- ==================== 章节模板 ==================== -->
+<!-- 每个章节由多张 slide 组成，以下为单张幻灯片模板示例 -->
+
+<!--
+{{SLIDE_START:chapter_index:slide_index}}
+-->
+<div class="slide {{SLIDE_LAYOUT_CLASS}}" data-index="{{SLIDE_GLOBAL_INDEX}}">
+    <div class="slide-progress" style="width: {{SLIDE_PROGRESS}}%"></div>
+
+    <!-- 章节分隔标记（章节第一张 slide 显示） -->
+    {{CHAPTER_MARKER}}
+
+    <div class="slide-header">
+        <span class="slide-chapter-label">{{CHAPTER_LABEL}}</span>
+        <h2 class="slide-title">{{SLIDE_TITLE}}</h2>
+    </div>
+
+    <div class="slide-body">
+        <!-- 要点列表 -->
+        <ul class="slide-bullets">
+            <li>{{BULLET_1}}</li>
+            <li>{{BULLET_2}}</li>
+            <li>{{BULLET_3}}</li>
+            <!-- 按需增减 -->
+        </ul>
+
+        <!-- 代码块 -->
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-lang">{{CODE_LANGUAGE}}</span>
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+            </div>
+            <pre><code class="language-{{CODE_LANGUAGE}}">{{CODE_CONTENT}}</code></pre>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <ul class="slide-refs">
+            <li><a href="{{REF_URL}}" target="_blank">{{REF_LABEL}}</a></li>
+        </ul>
+        <aside class="speaker-notes">{{SPEAKER_NOTES}}</aside>
+        <span class="slide-counter">{{SLIDE_INDEX}} / {{TOTAL_SLIDES}}</span>
+    </div>
+</div>
+
+<!-- ==================== 结尾 ==================== -->
+<div class="slide slide-ending" data-index="{{TOTAL_SLIDES}}">
+    <div class="ending-content">
+        <h1>🎉 学习完成！</h1>
+        <p>恭喜你完成了 <strong>{{TECH_NAME}}</strong> 的学习路线</p>
+
+        <div class="ending-stats">
+            <div class="stat-item">
+                <span class="stat-number">{{TOTAL_SLIDES}}</span>
+                <span class="stat-label">张幻灯片</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{CHAPTER_COUNT}}</span>
+                <span class="stat-label">个章节</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{CODE_COUNT}}</span>
+                <span class="stat-label">个代码示例</span>
+            </div>
+        </div>
+
+        <div class="ending-resources">
+            <h3>推荐继续学习</h3>
+            <ul>
+                <li>📖 阅读官方文档深入理解核心概念</li>
+                <li>🛠️ 动手完成实战项目巩固知识</li>
+                <li>🌐 参与社区讨论，关注技术动态</li>
+            </ul>
+        </div>
+
+        <div class="ending-links">
+            <h3>参考资源</h3>
+            {{ENDING_REFS}}
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 控制栏 ==================== -->
+<div class="controls">
+    <button onclick="prevSlide()" title="上一页 (←)">◀</button>
+    <button onclick="toggleToc()" title="目录 (T)">☰</button>
+    <button onclick="toggleNotes()" title="备注 (N)">📝</button>
+    <button onclick="toggleFullscreen()" title="全屏 (F)">⛶</button>
+    <button onclick="nextSlide()" title="下一页 (→)">▶</button>
+</div>
+
+<!-- ==================== 侧边目录 ==================== -->
+<div class="sidebar-toc" id="sidebarToc" style="display:none">
+    <div class="sidebar-toc-header">
+        <h3>📚 目录</h3>
+        <button onclick="toggleToc()">✕</button>
+    </div>
+    {{TOC_HTML}}
+</div>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+    // === 幻灯片控制引擎 ===
+    let currentSlide = 0;
+    const slides = [];
+
+    function init() {
+        document.querySelectorAll('.slide').forEach((el, i) => slides.push(el));
+        showSlide(0);
+    }
+
+    function showSlide(index) {
+        if (index < 0 || index >= slides.length) return;
+        slides.forEach(s => s.classList.remove('active'));
+        slides[index].classList.add('active');
+        currentSlide = index;
+    }
+
+    function nextSlide() { if (currentSlide < slides.length - 1) showSlide(currentSlide + 1); }
+    function prevSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+    function goToSlide(n) { showSlide(n + 2); } // +2 for cover & toc
+
+    function toggleToc() {
+        const sb = document.getElementById('sidebarToc');
+        sb.style.display = sb.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function toggleTocSection(el) {
+        const sub = el.nextElementSibling;
+        const arrow = el.querySelector('.toc-arrow');
+        if (sub.style.display === 'none') {
+            sub.style.display = 'block';
+            arrow.innerHTML = '&#9662;';
+        } else {
+            sub.style.display = 'none';
+            arrow.innerHTML = '&#9656;';
+        }
+    }
+
+    function toggleNotes() { document.body.classList.toggle('show-notes'); }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+    }
+
+    function copyCode(btn) {
+        const code = btn.closest('.code-block').querySelector('code');
+        navigator.clipboard.writeText(code.textContent).then(() => {
+            btn.textContent = '已复制!';
+            setTimeout(() => btn.textContent = '复制', 2000);
+        });
+    }
+
+    // 键盘控制
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); nextSlide(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); prevSlide(); }
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+        else if (e.key === 't' || e.key === 'T') toggleToc();
+        else if (e.key === 'n' || e.key === 'N') toggleNotes();
+        else if (e.key === 'Home') showSlide(0);
+        else if (e.key === 'End') showSlide(slides.length - 1);
+    });
+
+    // 点击翻页（右60%下一页，左40%上一页）
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.controls, .sidebar-toc, .code-block, .cover-start, a, button')) return;
+        const w = window.innerWidth;
+        if (e.clientX > w * 0.6) nextSlide();
+        else if (e.clientX < w * 0.4) prevSlide();
+    });
+
+    // 打印时显示所有幻灯片
+    if (window.matchMedia('print').matches) {
+        document.querySelectorAll('.slide').forEach(s => s.classList.add('active'));
+    }
+
+    init();
+</script>
+
+</body>
+</html>
